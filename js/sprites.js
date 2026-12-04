@@ -133,6 +133,30 @@ const DINO = {
     },
     tailUp: 0.32, armScale: 0.95, pattern: 'band',
   },
+  marsho: {
+    // MARSHOSAURUS: a lean megalosaur built for distance. Long shins and a
+    // narrow, low skull: the only thing on Drevan and Kesh that can run an
+    // Iani down, and the reason the stegosaurs there keep together
+    name: 'Marshosaurus', full: 'Marshosaurus bicentesimus', diet: 'carn', biped: true, scale: 1.18,
+    L: { body: [46, 21], tail: [52, 8], neckLen: 11, neckAng: 0.32, head: [21, 10], leg: [27, 6.5] },
+    col: {
+      top: '#5a3018', mid: '#9a5a2c', belly: '#e6d2a8', line: '#22120a',
+      acc: '#d88a2e', eye: '#f0c84a', pat: '#3a1e0e', shade: '#7a4824',
+    },
+    tailUp: 0.3, armScale: 0.85, browRidge: true, snoutW: 0.2, pattern: 'stripes',
+  },
+  hespero: {
+    // HESPEROSAURUS: a short-headed stegosaur with broad, oval plates. Herds
+    // with their young on Drevan and Kesh; a full-grown one is too much for
+    // a lone Marshosaurus, so they come in twos and threes for it
+    name: 'Hesperosaurus', full: 'Hesperosaurus mjosi', diet: 'herb', biped: false, scale: 1.32,
+    L: { body: [54, 27], tail: [46, 10], neckLen: 10, neckAng: 0.2, head: [11, 8], leg: [17, 7] },
+    col: {
+      top: '#4e5236', mid: '#7c8054', belly: '#dcd6ac', line: '#1c1e10',
+      acc: '#c0582e', eye: '#4a3c22', pat: '#3a3d26', shade: '#666a44',
+    },
+    tailUp: 0.14, plates: true, plateMul: 1.15, tailWeapon: true, pattern: 'dapple', foreLift: -0.1,
+  },
   fylax: {
     // a small plain hadrosaur from the old island sea: low, quick for its
     // kind, and wary — the herd prey of Narapa
@@ -1740,6 +1764,10 @@ const SKINS = {
     mod: { size: 1.06, hp: 1.08, dmg: 1.08 } },                                       // dark potato brown, scarred; a little bigger and stronger
   tideripper: { name: 'Tideripper', cost: 600, only: ['coahuila'], req: 'storms3', immune: 'monsoon' },   // teal with wave patterns; the flood can't touch it
   dunerider: { name: 'Dunerider', cost: 400, only: ['coelo'], heatResist: 0.35, feathers: true },        // a full feather coat, pale dune-sand — the sun bounces off it
+  // OLDEE: Oldee Bob's own coat, old brown worn through to faded mint in
+  // patches, and old green eyes. Only by eating him (entities.js eatOldee)
+  oldee: { name: 'Oldee', cost: 0, only: ['procomp'], req: 'oldeeEaten', tag: 'OLDEE', loud: true, motif: 'patch',
+    pal: { top: '#3e2c1e', mid: '#6a4e34', belly: '#b9a487', shade: '#54402a', pat: '#9cc2ad', acc: '#b4d4c2', eye: '#86a86a', line: '#1a110a' } },
 };
 // LEGACY COATS: one fixed design per species, earned by leading a family home
 // on the Great Walk (req 'settled'). Free once earned. Each is a loud,
@@ -1868,7 +1896,7 @@ function skinColors(key, gender, skinId) {
       },
     };
     const P = SKIN_PALETTES[skinId] || SKINS[skinId].pal;
-    const legacy = !!SKINS[skinId].legacy;
+    const legacy = !!(SKINS[skinId].legacy || SKINS[skinId].loud);
     if (P) {
       // a legacy livery is meant to be LOUD: its palette all but replaces the species'
       for (const k in c) out[k] = P[k] ? mixHex(c[k], P[k], legacy ? 0.95 : 0.82) : c[k];
@@ -1903,7 +1931,7 @@ const CLADE = {
   tarbo: 'tyrannosaur', qianzho: 'tyrannosaur', nanuq: 'tyrannosaur', drypto: 'tyrannosaur', yuty: 'tyrannosaur',
   guanlong: 'tyrannosauroid', moros: 'tyrannosauroid', eotyrannus: 'tyrannosauroid',
   tyranno: 'carchar', nivarex: 'carchar', titanov: 'carchar', concav: 'carchar',
-  metria: 'allosaur', lourinha: 'allosaur', neove: 'allosaur', tamery: 'allosaur', duria: 'megalosaur', poekilo: 'megalosaur',
+  metria: 'allosaur', lourinha: 'allosaur', neove: 'allosaur', tamery: 'allosaur', duria: 'megalosaur', poekilo: 'megalosaur', marsho: 'megalosaur',
   orkor: 'megaraptor', aero: 'megaraptor', ichthyo: 'spinosaur', crista: 'spinosaur', spino: 'spinosaur',
   lophos: 'coelophysoid', coelo: 'coelophysoid', herrie: 'fish',
   shri: 'dromaeosaur', kuru: 'dromaeosaur', tsaagan: 'dromaeosaur', mahakala: 'dromaeosaur', luanchuan: 'dromaeosaur', adasaurus: 'dromaeosaur',
@@ -1923,7 +1951,7 @@ const CLADE = {
   bravo: 'ceratopsian', proto: 'ceratopsian', sino: 'ceratopsian', centro: 'ceratopsian', loki: 'ceratopsian',
   preno: 'pachycephalosaur',
   ekrix: 'abelisaur', chenani: 'abelisaur', kaiwhe: 'plesiosaur', ptero: 'pterosaur', hatzego: 'pterosaur', ichthyod: 'fish', zalmox: 'ornithopod', iani: 'ornithopod', fylax: 'hadrosaur', tethys: 'hadrosaur', magyaro: 'sauropod', garami: 'fish',
-  scelido: 'thyreophoran', scutello: 'thyreophoran', huayango: 'stegosaur', giganto: 'stegosaur', wuerho: 'stegosaur', adratik: 'stegosaur',
+  scelido: 'thyreophoran', scutello: 'thyreophoran', huayango: 'stegosaur', hespero: 'stegosaur', giganto: 'stegosaur', wuerho: 'stegosaur', adratik: 'stegosaur',
   gastonia: 'ankylosaur', pinaco: 'ankylosaur', panoplo: 'ankylosaur', overo: 'sauropod',
   rioja: 'sauropodomorph', vulcano: 'sauropod', atlas: 'sauropod', nivalo: 'sauropod', moro: 'sauropod', bonita: 'sauropod',
   megoro: 'croc', simo: 'croc', arari: 'croc',
@@ -3307,12 +3335,21 @@ function drawAzhdarchid(ctx, key, o) {
     const grad = ctx.createLinearGradient(-hl * 0.2, 0, hl, 0);
     grad.addColorStop(0, C.mid); grad.addColorStop(0.36, C.mid);
     grad.addColorStop(0.45, hornBase); grad.addColorStop(0.8, horn); grad.addColorStop(1, shade(horn, 0.72));
-    // the mouth, dark inside when it opens
+    // the mouth, dark inside when it opens — only at the CORNER: from the side
+    // you see through an open bill, and only the back, where cheek skin and
+    // throat close it in, is dark (a full triangle reads as a web of skin)
     const hgx = -hl * 0.06, hgy = hh * 0.3;
     if (gape > 0.03) {
-      const dx = hl * 1.01, dy = hh * -0.15, lx = hgx + dx * Math.cos(gape) - dy * Math.sin(gape), ly = hgy + dx * Math.sin(gape) + dy * Math.cos(gape);
-      ctx.fillStyle = '#4a2422';
-      ctx.beginPath(); ctx.moveTo(hgx, hh * 0.2); ctx.lineTo(hl * 0.97, hh * 0.14); ctx.lineTo(lx, ly); ctx.closePath(); ctx.fill();
+      const lowAt = (px, py) => { const dx = px - hgx, dy = py - hgy; return [hgx + dx * Math.cos(gape) - dy * Math.sin(gape), hgy + dx * Math.sin(gape) + dy * Math.cos(gape)]; };
+      const ux = hl * 0.3, uy = hh * 0.185;            // on the upper bill's cutting edge
+      const [lx, ly] = lowAt(hl * 0.24, hh * 0.157);    // on the lower bill's, a little shorter
+      const [cx, cy] = lowAt(hl * 0.1, hh * 0.17);      // the front edge bows back toward the hinge
+      const mg = ctx.createLinearGradient(hgx, hh * 0.2, ux, uy);
+      mg.addColorStop(0, '#2e1414'); mg.addColorStop(1, '#6a3030');
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.moveTo(hgx, hh * 0.2); ctx.lineTo(ux, uy);
+      ctx.quadraticCurveTo((ux + cx) / 2, (uy + cy) / 2, lx, ly);
+      ctx.closePath(); ctx.fill();
     }
     // lower jaw, hinged under the back of the skull
     ctx.save();
@@ -4166,6 +4203,14 @@ function drawLegacyMotif(ctx, key, C, a, motif, acc2, splash) {
       ctx.globalAlpha = 0.95; ctx.strokeStyle = C.pat; ctx.lineWidth = R * 0.45;
       for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x, y, R, k * TAU / 4 + r, k * TAU / 4 + r + 1.15); ctx.stroke(); }
     });
+  } else if (motif === 'patch') {
+    // worn patches: irregular blotches of faded mint (a cluster of soft
+    // overlapping dabs each), and a scatter of paler flecks
+    spots(9, (x, y, r) => {
+      const R = Math.min(depthAt(x) * 0.42, (3.4 + r * 2.6) * s);
+      for (let k = 0; k < 5; k++) dot(x + (rng() - 0.5) * R * 1.5, y + (rng() - 0.5) * R * 0.8, R * (0.5 + rng() * 0.35), C.pat, 0.9);
+    });
+    spots(12, (x, y, r) => dot(x, y, (0.6 + r * 0.7) * s, C.acc, 0.8));
   } else if (motif === 'dapple') {
     // sun-dapple: soft bright blots over darker ones
     spots(14, (x, y, r) => dot(x, y, (1.6 + r * 1.8) * s, C.pat, 0.55));

@@ -55,6 +55,7 @@ const SKIN_REQS = {
   kunduroKill: { met: () => !!Save.kunduroKill, msg: 'slay a Kundurosaurus as an Adult first' },
   settled: { met: (sp) => !!(Save.settled || {})[sp], msg: 'lead a family home on the Great Walk first' },
   storms3: { met: (sp) => ((Save.stormsRidden || {})[sp] || 0) >= 3, msg: (sp) => 'ride out 3 monsoons as ' + DINO[sp].name + ' first (' + ((Save.stormsRidden || {})[sp] || 0) + '/3)' },
+  oldeeEaten: { met: () => !!Save.oldeeEaten, msg: 'eat Oldee Bob, the old Procompsognathus of Okiri, first' },
 };
 function skinReqMet(species, skinId) {
   if (allFree()) return true;
@@ -464,7 +465,7 @@ const CARD_INFO = {
   tamery: { desc: 'The apex of the Death Desert: Poekilopleuron\'s barrel of muscle at Tyrannotitan\'s size, under Neovenator\'s long lean skull. Raw damage, arms like beams, a double bite (M) — and the great hadrosaurs of the river belt are its larder. Big and thin-skinned: the sun finds it first.', tag: '◆ CARNIVORE — APEX', tagClass: 'hard' },
   aero: { desc: 'Tameryraptor\'s rival for the desert crown: a great megaraptorid on long legs, feathered down the back. Lighter and smaller — but it runs almost forever, its hooks and teeth leave wounds that bleed for half a minute, and call your kin (2) and two more run with you. Never more than three — and three is what it takes to bring down a Yunmenglong.', tag: '◆ CARNIVORE — PURSUIT', tagClass: 'hard' },
   ekrix: { desc: 'The first animal of the Lesser Archipelago: a stocky grey abelisaur with a short, deep, rugged skull and arms that are barely there. It hatches on Utoriana, an island with little on it — and grows too big and too slow to catch the homalocephale that live there. It swims decently; the sea between the islands is open to it. But the pathway off Utoriana belongs to Garamirala, and Garamirala does not let the young cross.', tag: '◆ CARNIVORE — SWIMMER', tagClass: 'swim' },
-  iani: { desc: 'A light, long-legged ornithopod with a strong jaw for its size. Herds of every age live on Drevan and on its neighbour Kesh. Quick on its feet and a fair swimmer, but the sea is no place to linger.', tag: '◆ HERBIVORE — ISLAND RUNNER', tagClass: 'mod' },
+  iani: { desc: 'A light, long-legged ornithopod with a strong jaw for its size. Herds of every age live on Drevan and on its neighbour Kesh. Fast, with a bite that hurts and the breath to run for a very long time. A fair swimmer, but the sea is no place to linger. Only one thing on these islands can run a grown one down: Marshosaurus.', tag: '◆ HERBIVORE — ISLAND RUNNER', tagClass: 'mod' },
   chenani: { desc: 'The second abelisaur of the islands, out of the Moroccan phosphate beds: bigger and harder-hitting than Ekrixinatosaurus, with a skull cut off short and deep. It hatches on Narapa, next to Utoriana, where grown Chenanisaurus already hunt the duckbill herds. Its hatchlings are speedsters, and it slows down as it grows into its size.', tag: '◆ CARNIVORE — SWIMMER', tagClass: 'swim' },
   kaiwhe: { desc: 'A plesiosaur from the seas off New Zealand: blue above, white below, with a round head full of fine needle teeth. It swims fully under the surface, fast and agile, with stamina to spare, and hunts small fish. Its bite bleeds, for whatever tries to cross its water. It hatches on Okiri, a speck of sand in an empty sea. On land it can barely move.', tag: '◆ CARNIVORE — MARINE', tagClass: 'swim' },
   ptero: { desc: 'A small pterosaur from the Jurassic lagoons of Germany, here a gull of the islands: a long thin beak of fine teeth, a little crest, wings of skin. It is a pest, not a fighter. It lives by finding the dead. HOLD SPACE to climb into the air. Let go and it glides down until it lands, on the ground or on the water, where it floats. Flapping costs as much stamina as running; gliding is free, and SHIFT on the wing is a fast sprint that burns twice as much. M bites. High up, only other flyers at its height can reach it. Its shadow stays on the ground, to show where it really is.', tag: '◆ SCAVENGER — FLYER', tagClass: 'swim' },
@@ -1279,7 +1280,7 @@ function buildCardSkins(sp, container) {
     // it's still locked. The green ✓ check (absolute, no layout effect) marks
     // whichever swatch is currently selected — Classic included.
     const label = document.createElement('div');
-    if (!def.cost && def.req) { const ok = skinReqMet(sp, id); label.className = 'csklabel ' + (ok ? 'owned' : 'poor'); label.textContent = ok ? 'LEGACY' : '🔒 LEGACY'; }
+    if (!def.cost && def.req) { const ok = skinReqMet(sp, id); label.className = 'csklabel ' + (ok ? 'owned' : 'poor'); const tag = def.tag || 'LEGACY'; label.textContent = ok ? tag : '🔒 ' + tag; }
     else if (!def.cost) { label.className = 'csklabel base'; label.textContent = 'BASE'; }
     else if (owned) { label.className = 'csklabel owned'; label.textContent = 'OWNED'; }
     else if (!skinReqMet(sp, id)) { label.className = 'csklabel poor'; label.textContent = '🔒 ❖' + def.cost; }
@@ -1506,6 +1507,18 @@ function drawSkinSwatch(cv, species, skinId) {
       const fx = (k + 0.4) / (n * 2) * W, fy = H * (0.28 + (k % 3) * 0.16 + rng() * 0.06);
       x.beginPath(); x.moveTo(fx, fy); x.quadraticCurveTo(fx - H * 0.08, fy + H * 0.05, fx - H * 0.16, fy + H * 0.03); x.stroke();
     }
+  } else if (skinId === 'oldee') {
+    // Oldee Bob's hide: no stripes, old brown worn through in mint patches
+    x.fillStyle = C.mid; x.fillRect(0, H * 0.34, W, H * 0.48);
+    x.fillStyle = C.top; x.fillRect(0, 0, W, H * 0.34);
+    for (let k = 0; k < n; k++) {
+      const bx = (k + 0.5) / n * W + (rng() - 0.5) * H * 0.3, by = H * (0.3 + rng() * 0.4), R = H * (0.08 + rng() * 0.05);
+      x.fillStyle = C.pat; x.globalAlpha = 0.85;
+      for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(bx + (rng() - 0.5) * R * 1.6, by + (rng() - 0.5) * R, R * (0.55 + rng() * 0.4), 0, Math.PI * 2); x.fill(); }
+      x.fillStyle = C.acc; x.globalAlpha = 0.7;
+      x.beginPath(); x.arc(bx + R * 1.8, by - R * 0.8, R * 0.28, 0, Math.PI * 2); x.fill();
+    }
+    x.globalAlpha = 1;
   } else if (SKINS[skinId] && SKINS[skinId].legacy) {
     // the legacy coat: the species' own banding in its screen colours, with
     // a row of crest diamonds down the middle
@@ -1522,6 +1535,20 @@ function drawSkinSwatch(cv, species, skinId) {
     }
   }
   x.strokeStyle = C.line; x.lineWidth = Math.max(2, H * 0.05); x.strokeRect(0, 0, W, H);
+}
+// his name over Oldee Bob, when you're close enough to read it
+function drawBobTag(g, e) {
+  const d = DINO[e.species];
+  const s = d.scale * sizeScale(e.growth != null ? e.growth : 1);
+  const y = e.y - (d.L.leg[0] + d.L.body[1] * 1.7) * s - 16;
+  const str = 'OLDEE BOB';
+  g.font = 'bold 7px monospace';
+  g.textAlign = 'center';
+  g.fillStyle = 'rgba(10,8,4,0.85)';
+  g.fillText(str, e.x + 0.7, y + 0.7);
+  g.fillStyle = '#b8dcc4';
+  g.fillText(str, e.x, y);
+  g.textAlign = 'left';
 }
 document.getElementById('btn-respawn').addEventListener('click', () => {
   document.getElementById('death').classList.add('hidden');
@@ -1604,7 +1631,7 @@ const START_BANNERS = {
   tamery: 'You hatch where the river meets the sand. The herds drink here — and so will you.',
   aero: 'You hatch with long legs and hooked hands. Whatever runs from you, you will outlast.',
   ekrix: 'You hatch on Utoriana — an island in an endless sea. The only way off is across the water, and something guards it.',
-  iani: 'You hatch on Drevan, among the herds. Kesh is just across the strait.',
+  iani: 'You hatch on Drevan, among the herds. Kesh is just across the strait. Keep clear of the Procompsognathus packs while you are small; when you are grown, the only thing to run from is Marshosaurus.',
   chenani: 'You hatch on Narapa, among the duckbill herds. Grown Chenanisaurus hunt here. You are fast now, so run while you can.',
   kaiwhe: 'You hatch on Okiri, a speck of sand in an empty sea. Get into the water: on land you can barely move.',
   ptero: 'You hatch on Brekka. HOLD SPACE to fly, let go to glide down, M to bite. Find the dead.',
@@ -3257,6 +3284,7 @@ function simTick(dt) {
   }
   // population upkeep is simulation, not rendering — it must tick under
   // window.step too, or headless runs never regenerate or scale the packs
+  if (World.eco === 'archi' && typeof tickOldeeBob === 'function') tickOldeeBob(dt);
   popT += dt;
   if (popT > 10) { popT = 0; maintainPopulation(); updatePackScale(); }
   G.input.action = false;   // F is read by the player, the den AND the courtship
@@ -3624,14 +3652,19 @@ function render() {
             ctx.restore();
             return;   // no shadow, no hp bar — just the shape in the grey
           }
+          // (Oldee Bob slipping into the trees fades out; coming back, fades in)
+          const fade = e.bob && e.bobAlpha != null && e.bobAlpha < 0.995;
+          if (fade) { ctx.save(); ctx.filter = 'opacity(' + Math.max(0, e.bobAlpha).toFixed(2) + ')'; }
           if (!isDeepPx(e.x, e.y) && !DINO[e.species].flyer && !isAirborne(e)) drawShadow(ctx, e.x, e.y, bodyRadius(e) * 1.4);   // (a swimmer casts none; a flyer's is drawn on the ground)
           else if (DINO[e.species].flyer && !isAirborne(e) && !isDeepPx(e.x, e.y)) drawFlyShadow(ctx, e);
           drawDino(ctx, e.species, e);
+          if (fade) { ctx.filter = 'none'; ctx.restore(); if (e.bobAlpha < 0.5) return; }
           if (G.herd && G.herd.leader === e) drawLeadMark(ctx, e);
           // (and a tired animal near you shows its spent tank)
           const pd = dist(e.x, e.y, p.x, p.y);
           if (e.hurtT > 0 || (e.hp < e.maxhp * 0.999 || e.stam < e.stamMax * 0.999) && pd < 130 || e.winded && pd < 320) drawHpBar(e);
           if (e.bloodline || e.walkRival) drawLineTag(ctx, e, p);
+          if (e.bob && pd < 260) drawBobTag(ctx, e);
         }
       });
     }

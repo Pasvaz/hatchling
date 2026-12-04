@@ -301,6 +301,8 @@ const VOICE = {
   tamery:    { style: 'roar',    f: 120, rasp: 0.7 },                  // the desert apex: a dry, rolling roar
   ekrix:     { style: 'roar',    f: 160, rasp: 0.65 },                 // the island abelisaur: a wet, gravelly bellow
   iani:      { style: 'honk',    f: 340 },                            // a bright, reedy call
+  marsho:    { style: 'roar',    f: 210, rasp: 0.5 },                  // a lean hunter's dry, rising snarl
+  hespero:   { style: 'bellow',  f: 135, vib: 0.02, vibR: 3 },         // a stegosaur's low grumbling bellow
   chenani:   { style: 'roar',    f: 125, rasp: 0.75 },                 // the bigger abelisaur: deeper, rougher
   kaiwhe:    { style: 'hiss',    f: 260 },                            // a plesiosaur's breath, blown out at the surface
   ptero:     { style: 'shriek',  f: 640, rasp: 0.35 },                 // a gull's cry, thin and harsh

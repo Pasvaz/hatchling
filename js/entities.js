@@ -145,7 +145,7 @@ const PLAYER_DEF = {
   // CHENANISAURUS: the second island abelisaur — bigger and harder-hitting
   // than Ekrixinatosaurus, but slower. Like it, a speedster as a baby
   // that slows down as it grows (babyFast)
-  iani: { hp: 1100, dmg: 70, speed: 140, sprint: 1.6, reach: 22, atkCd: 0.8, diet: 'herb', bleedBite: false, stamMax: 180, eco: 'archi', cost: 1750, req: 'ekrix', growthRate: 1.0, swim: true, swimMul: 0.6 },
+  iani: { hp: 1100, dmg: 95, speed: 160, sprint: 1.6, reach: 22, atkCd: 0.8, diet: 'herb', bleedBite: false, stamMax: 480, eco: 'archi', cost: 1750, req: 'ekrix', growthRate: 1.0, swim: true, swimMul: 0.6 },
   chenani: { hp: 3300, dmg: 265, speed: 100, sprint: 1.35, reach: 38, atkCd: 0.85, diet: 'carn', bleedBite: true, stamMax: 135, eco: 'archi', cost: 2000, req: 'iani', growthRate: 0.55, swim: true, swimMul: 0.7, babyFast: true },
   // KAIWHEKEA: the plesiosaur. Lives fully under the water (marine): fast
   // and agile there with a huge stamina pool, a fish-catcher (fishFeast),
@@ -291,7 +291,7 @@ const NPC_DEF = {
   // wild homalocephale: small herds that ram what crowds them
   homalo:    { hp: 700, dmg: 85, atkCd: 1.2, speed: 136, fleeSpeed: 156, detect: 230, homeR: 340, reach: 26, biome: 'forest', turn: 2.6, bleedable: true, melee: { kb: 280 }, caution: 1.2, meatMul: 0.6 },   // a small animal: little meat on it
   // wild procompsognathus: kin for the alpha, a nuisance for everyone else
-  procomp:   { hp: 200, dmg: 32, atkCd: 0.7, speed: 160, detect: 240, homeR: 340, reach: 18, biome: 'forest', turn: 4.6, patience: 7, packCourage: true, bleedable: true, fears: [['eocarch', 200], ['deltadro', 160]] },
+  procomp:   { hp: 200, dmg: 32, atkCd: 0.7, speed: 160, detect: 240, homeR: 340, reach: 18, biome: 'forest', turn: 4.6, patience: 7, packCourage: true, bleedable: true, fears: [['eocarch', 200], ['deltadro', 160]], isleHunts: ['zalmox', 'iani', 'homalo'] },
   // the hadrosaurs: the little ones run, the middle ones fight only when the
   // odds are good, the big one stands. All keep to the water
   willina:   { hp: 2600, dmg: 165, atkCd: 2.0, speed: 84, fleeSpeed: 120, detect: 180, homeR: 360, reach: 46, biome: 'forest', turn: 1.6, fearless: true, tank: true, bleedable: true, melee: { kb: 280 } },
@@ -399,7 +399,15 @@ const NPC_DEF = {
   // the island ornithopods: squat little zalmoxes on every island but
   // Utoriana, and Narapa's herds of plain small duckbills
   zalmox: { hp: 420, dmg: 55, atkCd: 1.4, speed: 112, fleeSpeed: 140, detect: 210, homeR: 320, reach: 24, biome: 'any', turn: 2.6, bleedable: true, melee: { kb: 160 }, caution: 1.2 },
-  iani: { hp: 1100, dmg: 70, atkCd: 1.2, speed: 120, fleeSpeed: 150, detect: 230, homeR: 360, reach: 22, biome: 'any', turn: 2.8, bleedable: true, melee: { kb: 140 }, caution: 1.2 },
+  // (quick, and with a huge tank: a Marshosaurus is the one thing on the
+  // islands that can run one down, so it runs from that and fights the rest)
+  iani: { hp: 1100, dmg: 95, atkCd: 1.2, speed: 138, fleeSpeed: 176, stam: 480, detect: 230, homeR: 360, reach: 22, biome: 'any', turn: 2.8, bleedable: true, melee: { kb: 140 }, caution: 1.2, fears: [['marsho', 320]] },
+  // HESPEROSAURUS: Drevan's and Kesh's stegosaur herds, every age. A grown
+  // one is more than a lone Marshosaurus will try (see thinkMarsho)
+  hespero: { hp: 2200, dmg: 140, atkCd: 1.9, speed: 62, fleeSpeed: 80, detect: 140, homeR: 320, reach: 44, biome: 'any', turn: 1.5, bleedable: true, melee: { bleed: { dps: 6, dur: 7 }, kb: 220 }, caution: 0.9 },
+  // MARSHOSAURUS: the runner. Faster than an Iani and with the breath to
+  // outlast one; lies up beside a kill before it eats (thinkMarsho)
+  marsho: { hp: 1150, dmg: 140, atkCd: 1.0, speed: 196, fleeSpeed: 170, stam: 1000, detect: 380, homeR: 900, reach: 30, biome: 'any', turn: 2.6, bleedable: true, biteBleed: { dps: 8, dur: 8 }, hunts: ['iani', 'hespero'], scavR: 300, caution: 1.0 },
   hypsi: { hp: 300, dmg: 18, atkCd: 0.8, speed: 140, fleeSpeed: 190, detect: 240, homeR: 220, reach: 14, biome: 'any', turn: 4.0, bleedable: true, caution: 2.0, landBound: true },
   fylax: { hp: 520, dmg: 68, atkCd: 1.6, speed: 104, fleeSpeed: 138, detect: 220, homeR: 340, reach: 28, biome: 'plains', turn: 2.4, bleedable: true, melee: { kb: 180 }, caution: 1.2 },
   // CHENANISAURUS: Narapa's own abelisaur. Big, slow and fearless; it
@@ -643,6 +651,8 @@ function killNPC(e, attacker) {
   e.hp = 0;
   const meat = Math.round(e.maxhp * 0.55 * ((NPC_DEF[e.species] || {}).meatMul || 1));
   G.carcasses.push({ x: e.x, y: e.y, species: e.species, growth: e.growth, meat, maxMeat: meat, t: 0 });
+  if (e.bob) bobFalls(e, attacker);
+  { const mk = marshoCredit(e, attacker); if (mk) marshoKill(mk, G.carcasses[G.carcasses.length - 1]); }
   const i = G.npcs.indexOf(e);
   if (i >= 0) G.npcs.splice(i, 1);
   // PACKBREAKER: the player felled the last member of a wild pack
@@ -1657,6 +1667,14 @@ function thinkPackHunter(e, d) {
     }
     e.state = 'avoid'; e.target = p; e.stateT = 2; return;
   }
+  // ISLAND PACKS (the Lesser Archipelago): they live off the islands' own
+  // ornithopods. A lone Zalmoxes, a youngster strayed from its herd: the
+  // pack weighs the quarry with whatever of its herd is close enough to
+  // come running, and only goes in when the odds are theirs
+  if (e.isle && d.isleHunts && e.state !== 'chase' && (e.tiredT || 0) <= 0 && G.time >= (e.fedUntil || 0) && rnd() < 0.3) {
+    const prey = isleQuarry(e, d);
+    if (prey) { e.state = 'chase'; e.target = prey; e.stateT = 6; return; }
+  }
   if (retaliationCheck(e, d)) return;
   // RIVALRY: a rival pack on our ground — with a packmate at our side, and
   // now and then, we go for them (blood answers blood from there on)
@@ -1675,8 +1693,29 @@ function thinkPackHunter(e, d) {
   }
   // scavenge nearby carcass
   const c = nearestCarcass(e.x, e.y, 200, true);
-  if (c && c.meat > 20) { e.state = 'scavenge'; e.carc = c; e.stateT = 6; return; }
+  if (c && c.meat > 20) { e.state = 'scavenge'; e.carc = c; e.stateT = 6; if (e.isle) e.fedUntil = G.time + rrange(40, 80); return; }
   defaultWander(e);
+}
+
+// the island pack's pick: the nearest quarry its side outweighs (the
+// quarry's herd counts at a third, the ones near enough to come running)
+function isleQuarry(e, d) {
+  const mine = groupPower(e, 220);
+  // a pack that hasn't eaten in a minute stops being choosy about the odds
+  const odds = G.time - (e.fedUntil || 0) > 60 ? 0.9 : 1.15;
+  let best = null, bd = 1e9;
+  for (const o of G.npcs) {
+    if (!d.isleHunts.includes(o.species) || o.hp <= 0 || isFamily(o) || o.heldBy || isAirborne(o)) continue;
+    // a grown Iani is too fast and hits too hard for them: only the young
+    if (o.species === 'iani' && (o.growth == null || o.growth >= 0.6)) continue;
+    const dd = dist(e.x, e.y, o.x, o.y);
+    // (the Iani herd they scent from across the island: worth the trek)
+    if (dd >= bd || dd >= (o.species === 'iani' ? 650 : d.detect)) continue;
+    let theirs = powerOf(o);
+    for (const k of G.npcs) if (k !== o && k.species === o.species && k.hp > 0 && dist(k.x, k.y, o.x, o.y) < 110) theirs += powerOf(k) * 0.35;
+    if (mine > theirs * odds) { bd = dd; best = o; }
+  }
+  return best;
 }
 
 // a pack aardiraptor: shadow the alpha, drift where they drift, and share
@@ -1831,6 +1870,9 @@ function thinkHerdFighter(e, d) {
     const dd = dist(e.x, e.y, p.x, p.y);
     if (dd < (e.state === 'flee' ? 340 : preyDetect(e, d.detect * 1.2))) { e.state = 'flee'; e.target = p; e.stateT = 2.5; return; }
   }
+  // (a herd that can outrun what hunts it runs, until its legs give out;
+  // then it turns and fights)
+  if (d.fears && !e.winded && fearCheck(e, d)) return;
   if (retaliationCheck(e, d, 'fight')) return;
   // a herd-mate under attack pulls the herd in
   for (const o of G.npcs) {
@@ -1889,6 +1931,12 @@ function thinkHunter(e, d) {
 // big comes close. Peck one and it pecks back — at its own height.
 function thinkPtero(e, d) {
   const p = G.player;
+  // OLDEE BOB: no gull stays anywhere near him, whatever it was doing
+  const bob = G.npcs.find(o => o.bob && o.hp > 0 && (o.bobAlpha == null || o.bobAlpha > 0.5));
+  if (bob && dist(e.x, e.y, bob.x, bob.y) < BOB_SCARE_R) {
+    if (e.state !== 'flee' || e.target !== bob) { e.state = 'flee'; e.target = bob; e.stateT = 2.5; e.landed = false; }
+    return;
+  }
   if (retaliationCheck(e, d)) return;
   // spooked off the ground (or a low swoop) by anything big coming close
   if ((e.alt || 0) < 40) {
@@ -2905,6 +2953,8 @@ NPC_THINK.aegisu = thinkGuardian;
 // --- the Lesser Archipelago ---
 NPC_THINK.zalmox = thinkHerdFighter;    // squat island ornithopods close ranks
 NPC_THINK.iani = thinkHerdFighter;      // Drevan's and Kesh's own ornithopods
+NPC_THINK.hespero = thinkHerdFighter;   // the stegosaur herds close round whatever comes for one
+NPC_THINK.marsho = thinkMarsho;         // the runner: hunts, lies up by the kill, then eats
 NPC_THINK.hypsi = thinkSkittish;       // Okiri's thicket-mice: quick, and quick to bolt
 NPC_THINK.fylax = thinkHerdFighter;
 NPC_THINK.chenani = thinkHunter;      // the big island abelisaur hunts by face, slowly
@@ -2982,7 +3032,7 @@ function defaultWander(e, mayDrink) {
       const tx = e.home.x + Math.cos(a) * rr, ty = e.home.y + Math.sin(a) * rr;
       if (tx < 20 || ty < 20 || tx > WORLD_W - 20 || ty > WORLD_H - 20) continue;
       if (isDeepPx(tx, ty) || isLavaPx(tx, ty) || isCliffPx(tx, ty)) continue;
-      if (d.landBound && isWaterPx(tx, ty)) continue;
+      if ((d.landBound || e.bob) && isWaterPx(tx, ty)) continue;
       if (d.biome === 'plains' && forestShadePx(tx, ty) > 0.4) continue;
       e.tx = tx; e.ty = ty;
       break;
@@ -3184,9 +3234,9 @@ function updateNPC(e, dt) {
     // the Great Walk's cast keep their own brains: the cutscene's walkers and
     // watchers, the rival on the family's trail, and a settled bloodline
     const think = e.cineTo ? thinkCineWalk : e.cineHold ? thinkCineHold : e.walkRival ? thinkWalkRival
-      : e.bloodline ? thinkBloodline : e.isMate ? thinkMate : e.isBaby ? thinkBaby : e.packAlpha ? thinkPackFollower : NPC_THINK[e.species];
+      : e.bloodline ? thinkBloodline : e.isMate ? thinkMate : e.isBaby ? thinkBaby : e.bob ? thinkBob : e.packAlpha ? thinkPackFollower : NPC_THINK[e.species];
     if (e.packAlpha && stompDodge(e)) { /* out from under the giant first */ }
-    else if (!committed) think(e, d);
+    else if (!committed || (e.bob && e.state === 'flee' && bobSkyThreat(e))) think(e, d);
     // the quarry took to the air: a grounded hunter can only watch it go
     if (e.target && outOfReachAbove(e, e.target) && !e.feud &&
         ['chase', 'windup', 'lunge', 'recover', 'stalk', 'strike', 'fight', 'avoid'].includes(e.state)) {
@@ -3231,8 +3281,29 @@ function updateNPC(e, dt) {
   e.chew = lerp(e.chew || 0, e.state === 'graze' ? 1 : 0, 0.1);
   if (e.state !== 'scavenge') e.tear = lerp(e.tear || 0, 0, 0.15);
   e.thrash = lerp(e.thrash || 0, 0, 0.1);
+  if (e.species === 'marsho') tickMarsho(e, dt);
   switch (e.state) {
     case 'idle': idleDrift(e, dt); e.headDown = lerp(e.headDown, 0, 0.1); break;
+    case 'rest': {
+      // MARSHOSAURUS lying up beside its kill: down on folded legs, still,
+      // getting its breath back before it digs in
+      const c = e.carc;
+      if (!c || c.meat <= 0 || G.carcasses.indexOf(c) < 0) { e.state = 'idle'; e.stateT = 1; e.carc = null; break; }
+      const side = e.restSide || 1;
+      const rx = c.x + side * (bodyRadius(e) + 18), ry = c.y + 6;
+      e.headDown = lerp(e.headDown, 0, 0.1);
+      if (dist(e.x, e.y, rx, ry) > 12 && (e.restT || 0) < 0.3) stepToward(e, rx, ry, sp * 0.35, dt);
+      else {
+        e.move = lerp(e.move, 0, 0.2);
+        e.restT = Math.min(1, (e.restT || 0) + dt / 1.6);
+        faceToward(e, c.x > e.x ? 1 : -1);
+      }
+      if (e.stateT <= 0) {
+        e.state = 'scavenge'; e.carc = c; e.stateT = MARSHO_EAT;
+        e.fedUntil = G.time + MARSHO_FED;
+      }
+      break;
+    }
     // the chew performance owns the neck now — headDown would double-dip it
     case 'graze': idleDrift(e, dt); e.headDown = lerp(e.headDown, 0, 0.1); break;
     case 'browse': {
@@ -3352,8 +3423,11 @@ function updateNPC(e, dt) {
           e.lungeA = angTo(e.x, e.y, t.x, aimYAt(e, t));   // aim locks here — dodge the lunge!
         } else {
           const selfA = angTo(t.x, t.y, e.x, e.y);
-          const oa = selfA + e.orbitDir * 0.85;
-          stepToward(e, t.x + Math.cos(oa) * strikeR, t.y + Math.sin(oa) * strikeR, sp * 0.55, dt);
+          // (Oldee Bob in a temper runs rings round the biter, flipping as he goes)
+          const ring = e.bob && e.bobRage;
+          if (ring && rnd() < dt * 0.7) e.orbitDir = -e.orbitDir;
+          const oa = selfA + e.orbitDir * (ring ? 1.5 : 0.85);
+          stepToward(e, t.x + Math.cos(oa) * strikeR, t.y + Math.sin(oa) * strikeR, sp * (ring ? 1.25 : 0.55), dt);
           faceToward(e, t.x > e.x ? 1 : -1);
         }
       }
@@ -3677,7 +3751,7 @@ function updateNPC(e, dt) {
       // instead, and scramble straight out if they're already wet
       // (cornered on a speck of an island, it holds at the waterline rather than wade in)
       let cornered = false;
-      if (d.landBound) {
+      if (d.landBound || e.bob) {
         if (isWaterPx(e.x, e.y)) { const la = landDir(e.x, e.y); if (la != null) a = la; }
         else {
           cornered = true;
@@ -4075,41 +4149,77 @@ const ECO_SPAWNS = {
     { sp: 'homalo', isle: 'utoriana', n: 4, min: 3, agile: true, dwarf: 0.38 },   // a few island dwarfs, and too quick for a grown abelisaur
     { sp: 'telmato', isle: 'narapa', pack: 2, sizes: [3, 4], min: 5 },
     { sp: 'fylax', isle: 'narapa', pack: 2, sizes: [3, 4], min: 5 },
-    { sp: 'zalmox', isle: 'narapa', n: 4, min: 3 },
+    { sp: 'zalmox', isle: 'narapa', n: 4, min: 3, ages: [1, 1, 0.6, 0.3] },
     { sp: 'chenani', isle: 'narapa', n: 2, min: 1 },   // Narapa's own abelisaurs, hunting the herds
     // every other island: Zalmoxes for now (more of the islands' own animals
     // to come)
-    { sp: 'zalmox', isle: 'velinra', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'ossamere', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'kalimbra', n: 6, min: 4 },
-    { sp: 'zalmox', isle: 'takurei', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'merovia', n: 4, min: 3 },
-    { sp: 'zalmox', isle: 'ishandra', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'pell', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'zuranoa', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'orrotha', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'halune', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'sivanna', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'brekka', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'nimoru', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'ekkalia', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'varossa', n: 3, min: 2 },
+    { sp: 'zalmox', isle: 'velinra', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'ossamere', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'kalimbra', n: 6, min: 4, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'takurei', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'merovia', n: 4, min: 3, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'ishandra', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'pell', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'zuranoa', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'orrotha', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'halune', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'sivanna', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'brekka', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'nimoru', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'ekkalia', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'varossa', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
     // the outer reaches
-    { sp: 'zalmox', isle: 'tavessa', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'quorran', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'ilmeth', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'saruun', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'pelagra', n: 4, min: 3 },
-    { sp: 'zalmox', isle: 'ombrel', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'drevan', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'kesh', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'muradel', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'anzu', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'tollan', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'veyra', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'hesk', n: 4, min: 3 },
-    { sp: 'zalmox', isle: 'brimmora', n: 3, min: 2 },
-    { sp: 'zalmox', isle: 'orsk', n: 3, min: 2 },
+    { sp: 'zalmox', isle: 'tavessa', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'quorran', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'ilmeth', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'saruun', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'pelagra', n: 4, min: 3, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'ombrel', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'drevan', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'kesh', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'muradel', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'anzu', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'tollan', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'veyra', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'hesk', n: 4, min: 3, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'brimmora', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    { sp: 'zalmox', isle: 'orsk', n: 3, min: 2, ages: [1, 1, 0.6, 0.3] },
+    // PROCOMPSOGNATHUS: a little pack on every island but Okiri (the
+    // Kaiwhekea hatch there; only Oldee Bob lives on it), denned as far
+    // from any nest as the island allows. They live off the Zalmoxes and
+    // the Iani (Utoriana, which has no Zalmoxes: its dwarf homalocephale)
+    { sp: 'procomp', isle: 'utoriana',  pack: 2, sizes: [3, 4], min: 4, away: true },
+    { sp: 'procomp', isle: 'narapa',    pack: 2, sizes: [3, 4], min: 4, away: true },
+    { sp: 'procomp', isle: 'velinra',   pack: 1, sizes: [3], min: 2, away: true },
+    { sp: 'procomp', isle: 'ossamere',  pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'kalimbra',  pack: 2, sizes: [3, 4], min: 4, away: true },
+    { sp: 'procomp', isle: 'takurei',   pack: 1, sizes: [3], min: 2, away: true },
+    { sp: 'procomp', isle: 'merovia',   pack: 1, sizes: [3], min: 2, away: true },
+    { sp: 'procomp', isle: 'ishandra',  pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'pell',      pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'zuranoa',   pack: 1, sizes: [3], min: 2, away: true },
+    { sp: 'procomp', isle: 'orrotha',   pack: 2, sizes: [3, 4], min: 4, away: true },
+    { sp: 'procomp', isle: 'halune',    pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'sivanna',   pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'brekka',    pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'nimoru',    pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'ekkalia',   pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'varossa',   pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'tavessa',   pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'quorran',   pack: 1, sizes: [3], min: 2, away: true },
+    { sp: 'procomp', isle: 'ilmeth',    pack: 2, sizes: [3, 4], min: 4, away: true },
+    { sp: 'procomp', isle: 'saruun',    pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'pelagra',   pack: 1, sizes: [3], min: 2, away: true },
+    { sp: 'procomp', isle: 'ombrel',    pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'drevan',    pack: 2, sizes: [3, 4], min: 4, away: true },
+    { sp: 'procomp', isle: 'kesh',      pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'muradel',   pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'anzu',      pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'tollan',    pack: 1, sizes: [3], min: 2, away: true },
+    { sp: 'procomp', isle: 'veyra',     pack: 1, sizes: [3], min: 2, away: true },
+    { sp: 'procomp', isle: 'hesk',      pack: 2, sizes: [3, 4], min: 4, away: true },
+    { sp: 'procomp', isle: 'brimmora',  pack: 1, sizes: [3, 4], min: 2, away: true },
+    { sp: 'procomp', isle: 'orsk',      pack: 1, sizes: [3, 4], min: 2, away: true },
     // the gulls: Pterodactylus flocks roost on a handful of islands and fly
     // the whole archipelago for carrion
     { sp: 'ptero', isle: 'brekka', n: 4, min: 3 },
@@ -4130,6 +4240,13 @@ const ECO_SPAWNS = {
     // IANI: Drevan's herds, and its neighbour Kesh's
     { sp: 'iani', isle: 'drevan', pack: 2, sizes: [4, 5], min: 6, ages: [1, 1, 0.75, 0.45, 0.2] },
     { sp: 'iani', isle: 'kesh', pack: 1, sizes: [3, 4], min: 3, ages: [1, 0.7, 0.35, 0.2] },
+    // HESPEROSAURUS: stegosaur herds of every age on the same two islands
+    { sp: 'hespero', isle: 'drevan', pack: 2, sizes: [3, 4], min: 5, ages: [1, 1, 0.7, 0.4, 0.2] },
+    { sp: 'hespero', isle: 'kesh', pack: 1, sizes: [3, 4], min: 3, ages: [1, 0.65, 0.35, 0.2] },
+    // MARSHOSAURUS: one resident on each, as far from the nests as it can get
+    // (the raids that come for the big Hesperosaurus: maintainMarshoRaids)
+    { sp: 'marsho', isle: 'drevan', n: 1, min: 1, away: true },
+    { sp: 'marsho', isle: 'kesh', n: 1, min: 1, away: true },
     // HYPSILOPHODON on Okiri: quick little prey at the water's edge for the
     // young Kaiwhekea
     { sp: 'hypsi', isle: 'okiri', n: 6, min: 4, ages: [1, 1, 0.6, 0.35, 0.2] },
@@ -4167,6 +4284,22 @@ function awayFromNests(posFn) {
   }
   return posFn();
 }
+// the best of a few tries at keeping clear of every nest and of you (a
+// hatchling's first minutes are not for meeting a pack): the first spot
+// NEST_CLEAR away, else whichever try lay farthest
+const NEST_CLEAR = 520;
+function farFromNests(posFn) {
+  let best = null, bs = -1;
+  for (let k = 0; k < 30; k++) {
+    const q = posFn();
+    let m = 1e9;
+    for (const n in World.nests) m = Math.min(m, dist(q.x, q.y, World.nests[n].x, World.nests[n].y));
+    if (G.player) m = Math.min(m, dist(q.x, q.y, G.player.x, G.player.y));
+    if (m >= NEST_CLEAR) return q;
+    if (m > bs) { bs = m; best = q; }
+  }
+  return best;
+}
 // a spot 150-240 px from the species' own nest, if that nest is on this island
 function homeHerdPos(species, isle) {
   const n = World.nests && World.nests[species], is = isleByKey(isle);
@@ -4179,7 +4312,7 @@ function homeHerdPos(species, isle) {
   }
   return null;
 }
-function spawnPack(species, count, sizes, den, zone, isle, ages) {
+function spawnPack(species, count, sizes, den, zone, isle, ages, away) {
   // hunter packs den near the mud pools; herds (den: 'plains') out on the grass;
   // a ZONE ([x0, y0, x1, y1] as map fractions) pins the pack to its own
   // quarter of the map — the desert raptors each hold their own ground
@@ -4189,7 +4322,9 @@ function spawnPack(species, count, sizes, den, zone, isle, ages) {
       // an island pack: dens anywhere on its own island — except the FIRST
       // herd of a species whose own nest is on this island, which dens in
       // sight of the nest (a hatchling should see its kind straight away)
-      const pp = (pk === 0 && homeHerdPos(species, isle)) || randIslePos(isle, NPC_DEF[species].biome === 'forest' ? 'forest' : 'plains');
+      // (an AWAY pack, the island procomps, dens as far from every nest as it can)
+      const pick = () => randIslePos(isle, NPC_DEF[species].biome === 'forest' ? 'forest' : 'plains');
+      const pp = away ? farFromNests(pick) : (pk === 0 && homeHerdPos(species, isle)) || pick();
       cx = pp.x; cy = pp.y;
     } else if (zone) {
       let best = null;
@@ -4229,7 +4364,7 @@ function spawnPack(species, count, sizes, den, zone, isle, ages) {
 function spawnInitialNPCs() {
   G.npcs.length = 0;
   for (const spec of ECO_SPAWNS[World.eco]) {
-    if (spec.pack) { spawnPack(spec.sp, spec.pack, spec.sizes, spec.den, spec.zone, spec.isle, spec.ages); continue; }
+    if (spec.pack) { spawnPack(spec.sp, spec.pack, spec.sizes, spec.den, spec.zone, spec.isle, spec.ages, spec.away); continue; }
     for (let i = 0; i < spec.n; i++) {
       const pos = spec.away ? awayFromNests(() => spawnPosFor(spec.sp, i, spec.biome, spec.isle)) : spawnPosFor(spec.sp, i, spec.biome, spec.isle);
       G.npcs.push(specNPC(spec, pos));
@@ -4453,13 +4588,351 @@ function thinkKaiwhe(e, d) {
   e.state = rnd() < 0.3 ? 'idle' : 'wander';
   e.stateT = rrange(3, 7);
 }
+// ---------- OLDEE BOB: the old Procompsognathus of Okiri ----------
+// The only procomp on Okiri (the packs keep off the Kaiwhekea's island).
+// Old, brown, mint-patched, green-eyed, and nobody's prey: he lives off the
+// Hypsilophodon young, the gulls clear off when he comes near, and he
+// answers ANY bite by running at the biter and round and round it, nipping,
+// then off into the scrub before it can pin him down. A strong biter may
+// still finish him. Only a Hatzegopteryx makes him run: he slips in among
+// the trees and is simply not there any more. Eat him and his coat is yours.
+const BOB_HP = 560, BOB_DMG = 1.7, BOB_SPEED = 1.18;
+const BOB_RESPAWN = 600;      // seconds after he dies before another old one turns up
+const BOB_SKY_R = 460;        // how far off he spots a Hatzegopteryx…
+const BOB_SKY_HIGH_R = 240;   // …and one riding high up (that is how a lucky one gets him)
+const BOB_SCARE_R = 230;      // no Pterodactylus stays this near him
+const BOB_REGEN = 6;          // hp a second, between scraps
+function spawnBob() {
+  const o = isleByKey('okiri');
+  if (!o) return null;
+  const p = G.player;
+  let pos = null;
+  for (let k = 0; k < 40 && !pos; k++) {
+    const q = randIslePos('okiri', 'forest');
+    if (!q || isWaterPx(q.x, q.y)) continue;
+    if (p && p.alive && dist(q.x, q.y, p.x, p.y) < 150 && k < 30) continue;
+    pos = q;
+  }
+  if (!pos) return null;
+  const e = makeNPC('procomp', pos.x, pos.y);
+  e.bob = true; e.skin = 'oldee'; e.gender = 'm';
+  e.hp = e.maxhp = BOB_HP; e.dmgMul = BOB_DMG; e.spMul = BOB_SPEED;
+  e.stamMax = e.stam = 400;
+  e.home = { x: o.x, y: o.y };
+  e.bobAlpha = 1;
+  G.npcs.push(e);
+  return e;
+}
+// the Hatzegopteryx he has noticed, if any (wild, or you)
+function bobSkyThreat(e) {
+  let best = null, bd = 1e9;
+  const look = (o) => {
+    const dd = dist(e.x, e.y, o.x, o.y);
+    if (dd < ((o.alt || 0) > 200 ? BOB_SKY_HIGH_R : BOB_SKY_R) && dd < bd) { bd = dd; best = o; }
+  };
+  const p = G.player;
+  if (p && p.alive && p.species === 'hatzego' && !p.hidden) look(p);
+  for (const o of G.npcs) if (o.species === 'hatzego' && o.hp > 0) look(o);
+  return best;
+}
+// gone into the trees: off the map entirely until the sky is clear (nothing
+// can bite, chase or carry what isn't there)
+function bobVanish(e) {
+  const i = G.npcs.indexOf(e);
+  if (i >= 0) G.npcs.splice(i, 1);
+  for (const o of G.npcs) if (o.target === e) { o.target = null; o.state = 'idle'; o.stateT = 1; }
+  if (G.packTarget === e) G.packTarget = null;
+  e.bobFading = false; e.bobRage = null;
+  G.bobHid = { e, at: G.time, clearAt: G.time + 8 };
+}
+function thinkBob(e, d) {
+  const p = G.player;
+  const live = (t) => t && (t.isPlayer ? t.alive : t.hp > 0 && G.npcs.indexOf(t) >= 0);
+  // THE SKY: into the trees, and gone
+  const thr = e.heldBy ? null : bobSkyThreat(e);
+  if (thr) {
+    e.bobRage = null;
+    if (treeCover(e.x, e.y)) { e.state = 'hide'; e.stateT = 2; e.bobFading = true; return; }
+    e.bobFading = false;
+    if (!e.coverSpot || G.time - (e.coverAt || 0) > 2) { e.coverSpot = nearestCover(e.x, e.y, 500); e.coverAt = G.time; }
+    if (e.coverSpot) { e.state = 'cover'; e.tx = e.coverSpot.x; e.ty = e.coverSpot.y; e.target = thr; e.stateT = 3; return; }
+    e.state = 'flee'; e.target = thr; e.stateT = 1.5; return;
+  }
+  e.bobFading = false;
+  // THE ANSWER: whoever bites him gets run at, run round and nipped for a
+  // few seconds, and then he's off before they get their bearings
+  if (!e.bobRage && e.aggroT > 0 && live(e.lastAttacker) && G.time >= (e.bobCalmAt || 0)) {
+    e.bobRage = { t: e.lastAttacker, until: G.time + rrange(4.5, 6.5), hp0: e.hp };
+    floatText(e.x, e.y - 30, 'hehehe!', '#b8dcc4');
+  }
+  if (e.bobRage) {
+    const R = e.bobRage, t = R.t;
+    const over = !live(t) || G.time >= R.until || e.hp < R.hp0 - e.maxhp * 0.3 || dist(e.x, e.y, t.x, t.y) > 600 || outOfReachAbove(e, t);
+    if (over) {
+      e.bobRage = null; e.aggroT = 0;
+      if (live(t)) { e.state = 'flee'; e.target = t; e.stateT = rrange(4, 6); }
+      else { e.state = 'idle'; e.stateT = 1; }
+      e.bobCalmAt = G.time + 2;
+      return;
+    }
+    if (e.target !== t || !['chase', 'windup', 'lunge', 'recover'].includes(e.state)) { e.state = 'chase'; e.target = t; e.stateT = 3; }
+    e.pursuitT = 0; e.tiredT = 0;
+    return;
+  }
+  // HUNGRY: the Hypsilophodon young (a Hypsilophodon hatchling that is you, too)
+  if (G.time >= (e.fedUntil || 0) && e.state !== 'chase' && rnd() < 0.3) {
+    let best = null, bd = d.detect;
+    for (const o of G.npcs) {
+      if (o.species !== 'hypsi' || o.hp <= 0 || o.growth == null || o.growth >= 0.6 || o.heldBy || isFamily(o)) continue;
+      const dd = dist(e.x, e.y, o.x, o.y);
+      if (dd < bd) { bd = dd; best = o; }
+    }
+    if (p && p.alive && p.species === 'hypsi' && (p.growth || 1) < 0.6 && !p.hidden && dist(e.x, e.y, p.x, p.y) < bd) best = p;
+    if (best) { e.state = 'chase'; e.target = best; e.stateT = 6; return; }
+  }
+  if (e.state === 'chase' && live(e.target)) return;
+  // what he caught, he eats
+  const c = nearestCarcass(e.x, e.y, 220, false);
+  if (c && c.meat > 5 && !c.carried) { e.state = 'scavenge'; e.carc = c; e.stateT = 8; e.fedUntil = G.time + rrange(70, 130); return; }
+  defaultWander(e);
+}
+// every frame (the archipelago only): his fading in and out of the trees,
+// his healing, his coming back out, and — should he ever die — the next one
+function tickOldeeBob(dt) {
+  const H = G.bobHid;
+  if (H) {
+    if (bobSkyThreat(H.e)) H.clearAt = G.time + 8;   // the sky must stay clear a while
+    if (G.time >= H.clearAt && G.time - H.at > 10) {
+      const e = H.e;
+      G.bobHid = null;
+      e.state = 'hide'; e.stateT = 1.5; e.target = null; e.aggroT = 0; e.lastAttacker = null;
+      e.bobAlpha = 0; e.bobFading = false;
+      G.npcs.push(e);
+    }
+    return;
+  }
+  const e = G.npcs.find(o => o.bob);
+  if (e) {
+    G.bobDeadAt = null;
+    e.bobAlpha = lerp(e.bobAlpha == null ? 1 : e.bobAlpha, e.bobFading ? 0 : 1, Math.min(1, dt * 5));
+    if (e.bobFading && e.bobAlpha < 0.06 && !e.heldBy) bobVanish(e);
+    else if (!e.bobRage && e.aggroT <= 0 && !e.bleed && e.hp < e.maxhp) e.hp = Math.min(e.maxhp, e.hp + BOB_REGEN * dt);
+    return;
+  }
+  if (G.bobDeadAt == null) G.bobDeadAt = G.time;
+  const p = G.player;
+  if (G.time - G.bobDeadAt > BOB_RESPAWN && (!p || isleKeyAtPx(p.x, p.y) !== 'okiri') && spawnBob()) G.bobDeadAt = null;
+}
+function bobFalls(e, attacker) {
+  G.carcasses[G.carcasses.length - 1].bob = true;
+  const p = G.player;
+  if (p && p.alive && dist(p.x, p.y, e.x, e.y) < 900) {
+    G.banner = { str: attacker && attacker.isPlayer ? 'OLDEE BOB IS DEAD. Eat him, and his coat is yours.' : 'Oldee Bob is dead.', t: 6, color: '#b8dcc4' };
+  }
+}
+// the one way to the Oldee coat
+function eatOldee() {
+  if (typeof Save === 'undefined' || Save.oldeeEaten) return;
+  Save.oldeeEaten = true;
+  if (typeof saveSave === 'function') saveSave();
+  G.banner = { str: '🔓 You ate Oldee Bob. The OLDEE coat is yours (Procompsognathus).', t: 7, color: '#b8dcc4' };
+}
+// ---------- MARSHOSAURUS: the runner of Drevan and Kesh ----------
+// One lives on each of the two islands. It runs Iani down (they're quick,
+// but it's quicker and has the breath to outlast them), takes a young
+// Hesperosaurus when one strays from the grown ones, lies up beside a kill
+// for ~20 s and then eats, and leaves the hunt alone for a while after.
+// Now and then a RAID comes ashore: two of them (rarely three) that go
+// straight for the biggest Hesperosaurus on the island, whatever the odds.
+// A pair can lose; a trio usually doesn't.
+const MARSHO_REST = 20;          // seconds lying up beside a fresh kill
+const MARSHO_EAT = 45;           // …then this long at the carcass
+const MARSHO_FED = 150;          // a full belly keeps it off the hunt this long
+const MARSHO_QUIT_HP = 0.35;     // this torn up, it breaks off and goes
+const MARSHO_HEAL = 7;           // hp a second while it rests and eats
+const MARSHO_YOUNG = 0.6;        // a Hesperosaurus under this growth is fair game alone
+const MARSHO_GUARD_R = 200;      // grown Hesperosaurus this near a young one guard it
+const MARSHO_RAID_FIRST = [150, 300];   // seconds into the game before the first raid
+const MARSHO_RAID_GAP = [240, 420];     // seconds between raids
+const MARSHO_RAID_TRIO = 0.25;          // the chance a raid is three, not two
+const MARSHO_RAID_LONG = 300;           // a raid still going after this gives up
+const MARSHO_RAID_GONE = 1300;          // a leaving raider vanishes this far from you
+const MARSHO_RAID_STAM = 900;           // raiders come a long way and have the breath for it
+function marshoAlive(t) { return !!t && (t.isPlayer ? t.alive : t.hp > 0 && G.npcs.indexOf(t) >= 0); }
+function marshoRaidOf(e) { const R = G.marshoRaid; return e.raid && R && R.id === e.raid ? R : null; }
+// the raid's quarry: the biggest Hesperosaurus on its island
+function raidQuarry(isle) {
+  let best = null, bs = 0;
+  for (const o of G.npcs) {
+    if (o.species !== 'hespero' || o.hp <= 0 || o.heldBy || isleKeyAtPx(o.x, o.y) !== isle) continue;
+    if (o.maxhp > bs) { bs = o.maxhp; best = o; }
+  }
+  return best;
+}
+// what a lone (or resident) one will go for
+function marshoQuarry(e, d) {
+  const mine = groupPower(e, 300);
+  let best = null, bs = 1e9;
+  for (const o of G.npcs) {
+    if (o === e || o.hp <= 0 || o.heldBy || isFamily(o) || isAirborne(o)) continue;
+    if (o.species !== 'iani' && o.species !== 'hespero') continue;
+    const dd = dist(e.x, e.y, o.x, o.y);
+    if (dd > d.detect) continue;
+    if (o.species === 'hespero') {
+      // only the young, and only when the grown ones aren't standing over it
+      if (o.growth == null || o.growth >= MARSHO_YOUNG) continue;
+      let theirs = powerOf(o);
+      for (const k of G.npcs) if (k !== o && k.species === 'hespero' && k.hp > 0 && (k.growth == null || k.growth >= MARSHO_YOUNG) && dist(k.x, k.y, o.x, o.y) < MARSHO_GUARD_R) theirs += powerOf(k) * 0.5;
+      if (mine < theirs * 0.85) continue;
+    }
+    // (any Iani, any age: the young and the winded first)
+    const s = dd - (o.growth != null ? (1 - o.growth) * 160 : 0) - (o.winded ? 150 : 0);
+    if (s < bs) { bs = s; best = o; }
+  }
+  return best;
+}
+// who "obtained" this kill, as far as the lie-up goes: the Marshosaurus that
+// lies down beside the carcass (and brings its raid-mates with it), or null.
+// `e` is the animal that just died (still in G.npcs, hp 0); `attacker` is
+// whoever dealt the final damage — which for a bleed-out is e.lastAttacker,
+// and may be a procomp, a gull, the player, or nobody at all
+function marshoCredit(e, attacker) {
+  // TODO(human)
+  if (attacker && !attacker.isPlayer && attacker.species === 'marsho' && attacker.hp > 0) return attacker;
+  return null;
+}
+function marshoKill(a, c) {
+  // the killer and whoever ran with it lie up beside the carcass
+  for (const o of G.npcs) {
+    if (o.species !== 'marsho' || o.hp <= 0) continue;
+    if (o !== a && (dist(o.x, o.y, a.x, a.y) > 420 || (o.raid || 0) !== (a.raid || 0))) continue;
+    o.state = 'rest'; o.carc = c; o.target = null; o.stateT = MARSHO_REST + rrange(-1.5, 1.5);
+    o.restSide = o.x < c.x ? -1 : 1;
+  }
+  const R = marshoRaidOf(a);
+  if (R) R.fed = true;
+}
+// every frame: the getting-up, healing at rest, and a raid that has gone
+// home leaving the map
+function tickMarsho(e, dt) {
+  if (e.state !== 'rest' && e.restT) e.restT = Math.max(0, e.restT - dt * 1.4);
+  if ((e.state === 'rest' || e.state === 'scavenge') && !e.bleed && e.aggroT <= 0) e.hp = Math.min(e.maxhp, e.hp + MARSHO_HEAL * dt);
+  if (e.raid && e.leaving) {
+    const p = G.player;
+    if (!p || !p.alive || dist(e.x, e.y, p.x, p.y) > MARSHO_RAID_GONE) {
+      const i = G.npcs.indexOf(e);
+      if (i >= 0) G.npcs.splice(i, 1);
+    }
+  }
+}
+function thinkMarsho(e, d) {
+  const p = G.player;
+  const R = marshoRaidOf(e);
+  if (e.raid && (!R || R.leaving)) e.leaving = true;
+  // too torn up to go on: it breaks off and goes (a raider goes home)
+  if (e.hp < e.maxhp * MARSHO_QUIT_HP && e.state !== 'rest' && e.state !== 'scavenge') {
+    if (e.raid) e.leaving = true;
+    const t = e.lastAttacker || e.target;
+    if (marshoAlive(t) && dist(e.x, e.y, t.x, t.y) < 320) { e.state = 'flee'; e.target = t; e.stateT = 4; e.tiredT = 25; return; }
+    if (!e.raid) { e.tiredT = Math.max(e.tiredT || 0, 10); defaultWander(e, true); return; }
+  }
+  // (a raid on its quarry doesn't turn for the herd's blows: it only stops
+  // when it's too hurt to go on, above)
+  const raiding = R && !R.fed && !e.leaving && e.state !== 'rest' && e.state !== 'scavenge';
+  if ((!raiding || (e.lastAttacker && e.lastAttacker.isPlayer)) && retaliationCheck(e, d)) { if (e.state === 'chase') e.stateT = 6; return; }
+  // lying up, or eating: nothing shifts it but being bitten (above)
+  if (e.state === 'rest') return;
+  if (e.state === 'scavenge' && e.carc && e.carc.meat > 0 && e.stateT > 0) return;
+  // a raid going home: away from you, then gone (tickMarsho)
+  if (e.leaving) {
+    if (e.state !== 'wander' || dist(e.x, e.y, e.tx, e.ty) < 40) {
+      const a = p && p.alive ? angTo(p.x, p.y, e.x, e.y) : rnd() * TAU;
+      e.state = 'wander'; e.tx = e.x + Math.cos(a) * 700; e.ty = e.y + Math.sin(a) * 700; e.stateT = 12;
+      if (isWaterPx(e.tx, e.ty)) { e.tx = e.x + Math.cos(a) * 250; e.ty = e.y + Math.sin(a) * 250; }
+    }
+    return;
+  }
+  // A RAID: the biggest Hesperosaurus on the island, and nothing else
+  if (R && !R.fed) {
+    if (!marshoAlive(R.target)) R.target = raidQuarry(R.isle);
+    const t = R.target;
+    if (!t) { R.leaving = true; return; }
+    if (dist(e.x, e.y, t.x, t.y) > d.detect * 2) {
+      // still on the way: trot in across the island
+      e.state = 'wander'; e.tx = t.x; e.ty = t.y; e.stateT = 3; e.target = null;
+      return;
+    }
+    if (e.state !== 'chase' || e.target !== t) { e.state = 'chase'; e.target = t; }
+    e.stateT = 6; e.pursuitT = 0; e.winded = false;   // (a raid doesn't stop to breathe)
+    return;
+  }
+  if (R && R.fed) { R.leaving = true; return; }
+  const hungry = G.time >= (e.fedUntil || 0) && (e.tiredT || 0) <= 0 && e.hp > e.maxhp * 0.5;
+  // already on a hunt: keep at it while the quarry's alive and in reach
+  // (the chase state itself lets go when it's winded or left behind)
+  if (e.state === 'chase' && marshoAlive(e.target)) { e.stateT = 6; return; }
+  if (hungry) {
+    // the player: any Iani, a young Hesperosaurus, anything else it reckons it can take
+    if (p && p.alive && p.species !== 'marsho' && playerVisibleTo(e, d.detect) && !trivialPrey(e, p) &&
+      (p.species === 'iani' || confident(e, p))) {
+      e.state = 'chase'; e.target = p; e.stateT = 6; e.pursuitT = 0; return;
+    }
+    const q = marshoQuarry(e, d);
+    if (q) { e.state = 'chase'; e.target = q; e.stateT = 6; e.pursuitT = 0; return; }
+    const c = nearestCarcass(e.x, e.y, d.scavR, true);
+    if (c && c.meat > 40) { e.state = 'scavenge'; e.carc = c; e.stateT = MARSHO_EAT; return; }
+  }
+  defaultWander(e, true);
+}
+// the raids, checked on the population tick
+function maintainMarshoRaids() {
+  const R = G.marshoRaid, p = G.player;
+  if (R) {
+    if (!G.npcs.some(e => e.raid === R.id)) { G.marshoRaid = null; G.raidAt = G.time + rrange(MARSHO_RAID_GAP[0], MARSHO_RAID_GAP[1]); }
+    else if (!R.leaving && G.time - R.t0 > MARSHO_RAID_LONG) R.leaving = true;
+    return;
+  }
+  if (G.raidAt == null) { G.raidAt = G.time + rrange(MARSHO_RAID_FIRST[0], MARSHO_RAID_FIRST[1]); return; }
+  if (G.time < G.raidAt) return;
+  const isle = rnd() < 0.6 ? 'drevan' : 'kesh';
+  const q = raidQuarry(isle);
+  if (!q) { G.raidAt = G.time + 60; return; }
+  // they come in from the far side of it, never where you'd see them appear
+  let pos = null;
+  for (let k = 0; k < 50 && !pos; k++) {
+    const c = randIslePos(isle, 'forest');
+    if (!c || isWaterPx(c.x, c.y)) continue;
+    const dq = dist(c.x, c.y, q.x, q.y);
+    if (dq < 350 || dq > 1000) continue;
+    if (p && p.alive && dist(c.x, c.y, p.x, p.y) < 700 && k < 40) continue;
+    pos = c;
+  }
+  if (!pos) { G.raidAt = G.time + 30; return; }
+  return startMarshoRaid(isle, pos, rnd() < MARSHO_RAID_TRIO ? 3 : 2, q);
+}
+function startMarshoRaid(isle, pos, n, q) {
+  const id = G.raidSeq = (G.raidSeq || 0) + 1;
+  G.marshoRaid = { id, isle, n, t0: G.time, target: q || raidQuarry(isle), leaving: false, fed: false };
+  for (let i = 0; i < n; i++) {
+    let x = pos.x, y = pos.y;
+    for (let k = 0; k < 10; k++) { x = pos.x + rrange(-45, 45); y = pos.y + rrange(-45, 45); if (!isWaterPx(x, y)) break; }
+    const e = makeNPC('marsho', x, y, 9000 + id);
+    e.raid = id; e.stamMax = e.stam = MARSHO_RAID_STAM;
+    G.npcs.push(e);
+  }
+  return G.marshoRaid;
+}
 function spawnArchiSpecials() {
   for (let k = 0; k < World.straits.length; k++) spawnGarami(k);
   for (let k = 0; k < GARA_ROAMERS; k++) spawnGaramiRoamer();
   spawnKaiwhes();
+  G.bobHid = null; G.bobDeadAt = null;
+  spawnBob();
+  G.marshoRaid = null; G.raidAt = null;
 }
 function maintainArchiSpecials() {
   maintainKaiwhes();
+  maintainMarshoRaids();
   G.garaAt = G.garaAt || [];
   const p = G.player;
   for (let k = 0; k < World.straits.length; k++) {
@@ -4764,7 +5237,8 @@ function maintainPopulation() {
   for (const spec of ECO_SPAWNS[World.eco]) {
     if ((counts[keyOf(spec.sp, spec.isle)] || 0) < spec.min) {
       for (let k = 0; k < 30; k++) {
-        const pos = spawnPosFor(spec.sp, k, spec.biome, spec.isle);
+        const at = () => spawnPosFor(spec.sp, k, spec.biome, spec.isle);
+        const pos = spec.away ? (spec.isle ? farFromNests(at) : awayFromNests(at)) : at();
         if (G.player && dist(pos.x, pos.y, G.player.x, G.player.y) < 500) continue;
         G.npcs.push(specNPC(spec, pos));
         break;
@@ -4884,7 +5358,7 @@ function updateSnatch(p, def, input, dt) {
       if (i >= 0) G.npcs.splice(i, 1);
       e.heldBy = null; e.hp = 0;
       p.snatch = null;
-      p.action = { kind: 'swallowPrey', meat };
+      p.action = { kind: 'swallowPrey', meat, bob: !!e.bob };
       p.actT = 0; p.actionT = 1.3;
       SFX.eat();
       floatText(p.x, p.y - (p.alt || 0) - 60, 'down in one!', '#e0b866');
@@ -6125,7 +6599,7 @@ function updatePlayer(dt) {
   if (G.packTarget && (G.packTarget.hp <= 0 || G.packTargetT <= 0 || G.npcs.indexOf(G.packTarget) < 0)) G.packTarget = null;
   G.pack = (G.pack || []).filter(e => e.hp > 0 && e.packAlpha && G.npcs.indexOf(e) >= 0);
   if (def.packSpecies) {
-    const near = G.npcs.filter(e => e.species === p.species && !e.packAlpha && !e.isMate && !e.isBaby &&
+    const near = G.npcs.filter(e => e.species === p.species && !e.packAlpha && !e.bob && !e.isMate && !e.isBaby &&
       e.hp > 0 && dist(e.x, e.y, p.x, p.y) < 170);
     if (near.length) {
       // the invitation is a VOICE now: the friendly call (2) does the asking
@@ -6527,7 +7001,7 @@ function tearChunk(p, c) {
   if (c.chunk) { c.carried = true; p.carry = { c }; return; }   // a chunk of a chunk IS the chunk
   const bite = Math.min(30, c.meat);
   c.meat -= bite;
-  const chunk = { chunk: true, x: c.x, y: c.y, species: c.species, growth: 0.2, meat: bite, maxMeat: bite, t: 0, carried: true };
+  const chunk = { chunk: true, x: c.x, y: c.y, species: c.species, growth: 0.2, meat: bite, maxMeat: bite, t: 0, carried: true, bob: c.bob };
   G.carcasses.push(chunk);
   p.carry = { c: chunk };
   bloodBurst(c.x, c.y, 2);
@@ -6856,6 +7330,7 @@ function finishAction(p) {
     const fdef = PLAYER_DEF[p.species] || {};
     const feast = fdef.fishFeast && DINO[a.obj.species] && DINO[a.obj.species].fish ? fdef.fishFeast : 1;
     p.food = Math.min(100, p.food + (bite / app) * feast);
+    if (a.obj.bob) eatOldee();
     grow(0.008 * (feast > 1 ? 1.5 : 1));
     floatText(p.x, p.y - 44, feast > 1 ? '+FOOD (fish!)' : '+food', feast > 1 ? '#8fd8e6' : '#e08a66');
     bloodBurst(a.obj.x, a.obj.y, 3);
@@ -6865,6 +7340,7 @@ function finishAction(p) {
     p.food = Math.min(100, p.food + gain);
     grow(0.008 * Math.min(4, a.meat / 60));
     floatText(p.x, p.y - 56, 'gulp! +' + Math.round(gain) + ' food', '#e08a66');
+    if (a.bob) eatOldee();
   } else if (a.kind === 'swallow') {
     // head back, jaws snapping, and down it goes
     p.gulp = false;
@@ -6872,6 +7348,7 @@ function finishAction(p) {
     if (!c || c.meat <= 0) return;
     const gulp = Math.min(c.chunk ? c.meat : 35, c.meat);
     c.meat -= gulp;
+    if (c.bob) eatOldee();
     p.food = Math.min(100, p.food + gulp);
     grow(0.008);
     floatText(p.x, p.y - 56, 'gulp! +food', '#e08a66');
