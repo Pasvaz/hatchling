@@ -967,6 +967,10 @@ const NPC_STAM_BURN = { chase: 9, flee: 8, rally: 5, lunge: 24 };   // per secon
 const NPC_STAM_REGEN = 8;      // per second off the run states (×1.5 standing about)
 const NPC_WINDED_MUL = 0.62;   // a winded animal's top speed
 const NPC_WIND_BACK = 0.5;     // …until the tank refills this far
+// Wild animals heal on their own: a slow trickle back to full while they are
+// NOT bleeding and nothing has bitten them for a few seconds (aggroT ran out).
+// A share of the animal's own max hp, so the big and the small heal alike.
+const NPC_HEAL = 0.004;        // of max hp, per second (~4 min from nearly dead to full)
 const PLAYER_SPRINT_BURN = 20; // the player's sprint, per second
 function npcStamMax(d) { return d.stam || (d.tank ? NPC_STAM_TANK : NPC_STAM); }
 // spend breath in a run state. The player's family keeps pace on the
@@ -3939,6 +3943,11 @@ function updateNPC(e, dt) {
     const calm = e.state === 'idle' || e.state === 'graze' || e.state === 'drink' || e.state === 'browse';
     e.stam = Math.min(e.stamMax, e.stam + NPC_STAM_REGEN * (calm ? 1.5 : 1) * dt);
     if (e.winded && e.stam >= e.stamMax * NPC_WIND_BACK) e.winded = false;
+  }
+  // healing: IF not bleeding AND nothing bit it lately, a little hp comes back
+  // (Oldee Bob has his own regen, and the giant keeps its tuned boss fight)
+  if (!e.bleed && e.aggroT <= 0 && e.hp > 0 && e.hp < e.maxhp && !e.bob && !d.giant) {
+    e.hp = Math.min(e.maxhp, e.hp + e.maxhp * NPC_HEAL * dt);
   }
 
   if (DINO[e.species].flyer) npcFlight(e, dt);   // the flyers pick their height
